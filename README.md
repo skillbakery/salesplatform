@@ -22,21 +22,22 @@ npm run dev
 
 Open the address Vite prints (normally http://localhost:5173).
 
-## Folder layout
+## Component map
 
 ```
-sales-platform/
-  client/
-    src/
-      components/   reusable interface pieces
-      pages/        one file per routed view
-      services/     code that talks to the API
-      hooks/        custom React hooks
-      context/      shared application state providers
-  README.md
-  .gitignore
+App
+  Header
+  NavBar
+  Sidebar
+  DashboardPage
+    SummaryCard x 4
+    CustomerSection
+  Footer
 ```
+
+- `components/layout/` - shared page frame (Header, NavBar, Sidebar, Footer)
+- `components/dashboard/` - feature components for the dashboard
 
 ## Status
 
-Lab 1 complete: repository, toolchain and client scaffold.
+Lab 2 complete: static page frame built from single-purpose components.
