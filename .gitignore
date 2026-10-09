@@ -1,0 +1,19 @@
+# Dependencies are installed from package.json - never committed
+node_modules/
+
+# Build output
+dist/
+build/
+coverage/
+
+# Local environment files hold secrets - only *.example files are committed
+.env
+.env.local
+.env.*.local
+
+# Editor and operating-system noise
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+*.log
