@@ -1,6 +1,7 @@
 // SummaryCard receives everything it shows through props.
 // It never decides on its own whether it is selected - the parent does.
 function SummaryCard({ label, value, selected, onSelect }) {
+  // console.log("render SummaryCard", label);
   return (
     <button
       type="button"

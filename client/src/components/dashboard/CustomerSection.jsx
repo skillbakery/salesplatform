@@ -1,5 +1,6 @@
 // CustomerSection renders whatever list it is given - filtering happens upstream.
 function CustomerSection({ customers }) {
+  // console.log("render CustomerSection");
   return (
     <section className="customer-section">
       <h2>Customers ({customers.length})</h2>

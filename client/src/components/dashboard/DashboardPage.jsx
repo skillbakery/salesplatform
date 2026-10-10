@@ -16,6 +16,9 @@ const CARDS = [
 ];
 
 function DashboardPage() {
+  // Lab 3, Slide 49: temporary render diagnostic (remove in Slide 50).
+  // console.log("render DashboardPage");
+
   const [period, setPeriod] = useState("month");
   const [search, setSearch] = useState("");
   const [selectedCard, setSelectedCard] = useState(null);
