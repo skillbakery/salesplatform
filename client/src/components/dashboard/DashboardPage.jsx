@@ -1,7 +1,7 @@
 import { useState } from "react";
 import SummaryCard from "./SummaryCard.jsx";
 import CustomerSection from "./CustomerSection.jsx";
-
+import DashboardFilters from "./DashboardFilters.jsx";
 import { summaryByPeriod, initialCustomers } from "../../data/sampleData.js";
 
 const CARDS = [
@@ -16,21 +16,35 @@ const CARDS = [
 ];
 
 function DashboardPage() {
-  const SummaryData = summaryByPeriod.month;
+  const [period, setPeriod] = useState("month");
+  const [search, setSearch] = useState("");
+
+  const summaryData = summaryByPeriod[period];
+  const term = search.trim().toLowerCase();
+
+  const visibleCustomers = initialCustomers.filter((c) =>
+    [c.name, c.company, c.email].some((field) =>
+      field.toLowerCase().includes(term),
+    ),
+  );
+
   return (
     <>
       <h1>Dashboard</h1>
-
+      <DashboardFilters
+        period={period}
+        search={search}
+      />
       <div className="summary-grid">
         {CARDS.map((card) => (
           <SummaryCard
             key={card.key}
             label={card.label}
-            value={card.format(SummaryData[card.key])}
+            value={card.format(summaryData[card.key])}
           />
         ))}
       </div>
-      <CustomerSection customers={initialCustomers} />
+      <CustomerSection customers={visibleCustomers} />
     </>
   );
 }
