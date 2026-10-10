@@ -1,13 +1,21 @@
-// CustomerSection: the customer list area. Lab 3 renders real rows.
-function CustomerSection() {
+// CustomerSection renders whatever list it is given - filtering happens upstream.
+function CustomerSection({ customers }) {
   return (
     <section className="customer-section">
-      <h2>Customers</h2>
-      <ul className="customer-list">
-        <li>Customer one</li>
-        <li>Customer two</li>
-        <li>Customer three</li>
-      </ul>
+      <h2>Customers ({customers.length})</h2>
+      {customers.length === 0 ? (
+        <p className="empty-state">No results</p>
+      ) : (
+        <ul className="customer-list">
+          {customers.map((customer) => (
+            <li key={customer.id} className="customer-list__item">
+              <strong>{customer.name}</strong>
+              <span>{customer.company}</span>
+              <span className={`status status--${customer.status}`}>{customer.status}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

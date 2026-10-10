@@ -1,10 +1,15 @@
-// SummaryCard: one headline figure. Lab 3 replaces the placeholders with props.
-function SummaryCard() {
+// SummaryCard receives everything it shows through props.
+// It never decides on its own whether it is selected - the parent does.
+function SummaryCard({ label, value, selected, onSelect }) {
   return (
-    <article className="summary-card">
-      <h3 className="summary-card__label">Metric</h3>
-      <p className="summary-card__value">0</p>
-    </article>
+    <button
+      type="button"
+      className={selected ? 'summary-card summary-card--selected' : 'summary-card'}
+      onClick={onSelect}
+    >
+      <span className="summary-card__label">{label}</span>
+      <span className="summary-card__value">{value}</span>
+    </button>
   );
 }
 
