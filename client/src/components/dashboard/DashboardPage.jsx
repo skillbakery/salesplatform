@@ -18,10 +18,10 @@ const CARDS = [
 function DashboardPage() {
   const [period, setPeriod] = useState("month");
   const [search, setSearch] = useState("");
+  const [selectedCard, setSelectedCard] = useState(null);
 
   const summaryData = summaryByPeriod[period];
   const term = search.trim().toLowerCase();
-
   const visibleCustomers = initialCustomers.filter((c) =>
     [c.name, c.company, c.email].some((field) =>
       field.toLowerCase().includes(term),
@@ -34,6 +34,8 @@ function DashboardPage() {
       <DashboardFilters
         period={period}
         search={search}
+        onPeriodChange={setPeriod}
+        onSearchChange={setSearch}
       />
       <div className="summary-grid">
         {CARDS.map((card) => (
@@ -41,6 +43,8 @@ function DashboardPage() {
             key={card.key}
             label={card.label}
             value={card.format(summaryData[card.key])}
+            selected={selectedCard === card.key}
+            onSelect={() => setSelectedCard(card.key)}
           />
         ))}
       </div>
