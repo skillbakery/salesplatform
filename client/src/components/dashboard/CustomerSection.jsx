@@ -1,6 +1,5 @@
 // CustomerSection renders whatever list it is given - filtering happens upstream.
-function CustomerSection({ customers }) {
-  // console.log("render CustomerSection");
+function CustomerSection({ customers, onEdit }) {
   return (
     <section className="customer-section">
       <h2>Customers ({customers.length})</h2>
@@ -13,6 +12,7 @@ function CustomerSection({ customers }) {
               <strong>{customer.name}</strong>
               <span>{customer.company}</span>
               <span className={`status status--${customer.status}`}>{customer.status}</span>
+              <button type="button" onClick={() => onEdit(customer)}>Edit</button>
             </li>
           ))}
         </ul>
