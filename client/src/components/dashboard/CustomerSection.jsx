@@ -1,5 +1,5 @@
 // CustomerSection renders whatever list it is given - filtering happens upstream.
-function CustomerSection({ customers, onEdit }) {
+function CustomerSection({ customers, onEdit, onRemove }) {
   return (
     <section className="customer-section">
       <h2>Customers ({customers.length})</h2>
@@ -12,7 +12,13 @@ function CustomerSection({ customers, onEdit }) {
               <strong>{customer.name}</strong>
               <span>{customer.company}</span>
               <span className={`status status--${customer.status}`}>{customer.status}</span>
-              <button type="button" onClick={() => onEdit(customer)}>Edit</button>
+              <span
+                className="row-actions"
+                style={{ display: "inline-flex", gap: "0.5rem", justifySelf: "end" }}
+              >
+                <button type="button" onClick={() => onEdit(customer)}>Edit</button>
+                <button type="button" onClick={() => onRemove(customer.id)}>Remove</button>
+              </span>
             </li>
           ))}
         </ul>

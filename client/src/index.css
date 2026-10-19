@@ -1,3 +1,5 @@
+@import './styles/notifications.css';
+
 :root {
   --maroon: #62151a;
   --amber: #e8a63a;

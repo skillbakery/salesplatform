@@ -1,9 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import SummaryCard from "./SummaryCard.jsx";
 import CustomerSection from "./CustomerSection.jsx";
 import DashboardFilters from "./DashboardFilters.jsx";
 import CustomerForm, { EMPTY_CUSTOMER } from "../customers/CustomerForm.jsx";
 import { summaryByPeriod, initialCustomers } from "../../data/sampleData.js";
+
+import { useCustomers } from "../../hooks/useCustomers.js";
+import { useAppContext } from "../../context/AppProvider.jsx";
 
 const CARDS = [
   {
@@ -17,12 +20,17 @@ const CARDS = [
 ];
 
 function DashboardPage() {
-  const [period, setPeriod] = useState("month");
-  const [search, setSearch] = useState("");
+  const { filters, setFilters } = useAppContext();
+  const { customers, removeCustomer } = useCustomers();
   const [selectedCard, setSelectedCard] = useState(null);
-  const [customers, setCustomers] = useState(initialCustomers);
+
   const [editing, setEditing] = useState(null);
   const [banner, setBanner] = useState("");
+
+  // Side effect: keep the browser tab title in step with the customer count.
+  useEffect(() => {
+    document.title = `Dashboard (${customers.length} customers)`;
+  }, [customers.length]);
 
   function handleSave(values) {
     if (editing) {
@@ -41,16 +49,15 @@ function DashboardPage() {
   }
 
   const summaryData = {
-    ...summaryByPeriod[period],
+    ...summaryByPeriod[filters.period],
     customerCount: customers.length,
   };
-  const term = search.trim().toLowerCase();
+  const term = filters.search.trim().toLowerCase();
   const visibleCustomers = customers.filter((c) =>
     [c.name, c.company, c.email].some((field) =>
       field.toLowerCase().includes(term),
     ),
   );
-
   return (
     <>
       <h1>Dashboard</h1>
@@ -60,10 +67,10 @@ function DashboardPage() {
         </p>
       )}
       <DashboardFilters
-        period={period}
-        search={search}
-        onPeriodChange={setPeriod}
-        onSearchChange={setSearch}
+        period={filters.period}
+        search={filters.search}
+        onPeriodChange={(period) => setFilters((f) => ({ ...f, period }))}
+        onSearchChange={(search) => setFilters((f) => ({ ...f, search }))}
       />
       <div className="summary-grid">
         {CARDS.map((card) => (
@@ -79,15 +86,13 @@ function DashboardPage() {
       <CustomerForm
         key={editing ? editing.id : "new"}
         initialValues={editing ?? EMPTY_CUSTOMER}
-        onSave={handleSave}
+        onDone={() => setEditing(null)}
         onCancel={() => setEditing(null)}
       />
       <CustomerSection
         customers={visibleCustomers}
-        onEdit={(c) => {
-          setEditing(c);
-          setBanner("");
-        }}
+        onEdit={setEditing}
+        onRemove={removeCustomer}
       />
     </>
   );

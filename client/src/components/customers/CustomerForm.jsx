@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { validateCustomer } from "../../utils/validateCustomer.js";
 
+import { useCustomers } from "../../hooks/useCustomers.js";
+
 export const EMPTY_CUSTOMER = {
   name: "",
   email: "",
@@ -10,7 +12,8 @@ export const EMPTY_CUSTOMER = {
 };
 
 // A controlled form: every input value lives in state and is written back on change.
-function CustomerForm({ initialValues = EMPTY_CUSTOMER, onSave, onCancel }) {
+function CustomerForm({ initialValues = EMPTY_CUSTOMER, onDone, onCancel }) {
+  const { addCustomer, updateCustomer } = useCustomers();
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState({});
   const isEdit = Boolean(initialValues.id);
@@ -25,13 +28,16 @@ function CustomerForm({ initialValues = EMPTY_CUSTOMER, onSave, onCancel }) {
     const found = validateCustomer(values);
     setErrors(found);
     if (Object.keys(found).length > 0) return;
-    onSave({
+    const clean = {
       ...values,
       name: values.name.trim(),
       email: values.email.trim(),
       phone: values.phone.trim(),
-    });
+    };
+    if (isEdit) updateCustomer(initialValues.id, clean);
+    else addCustomer(clean);
     setValues(EMPTY_CUSTOMER);
+    if (onDone) onDone();
   }
 
   const errorCount = Object.keys(errors).length;

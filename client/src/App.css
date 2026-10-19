@@ -82,6 +82,7 @@
   border: 2px solid transparent;
   font: inherit;
   text-align: left;
+  color: var(--ink);
   cursor: pointer;
 }
 
@@ -108,7 +109,8 @@
 
 .customer-list__item {
   display: grid;
-  grid-template-columns: 1fr 1fr 100px;
+  grid-template-columns: 1fr 1fr 100px auto;
+  align-items: center;
   gap: 1rem;
   padding: 0.6rem 0;
   border-bottom: 1px solid #eee2cc;
