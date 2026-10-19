@@ -1,5 +1,6 @@
 // CustomerSection renders whatever list it is given - filtering happens upstream.
-function CustomerSection({ customers, onEdit, onRemove }) {
+// Each action button appears only when its handler is supplied.
+function CustomerSection({ customers, onView, onEdit, onRemove }) {
   return (
     <section className="customer-section">
       <h2>Customers ({customers.length})</h2>
@@ -12,12 +13,10 @@ function CustomerSection({ customers, onEdit, onRemove }) {
               <strong>{customer.name}</strong>
               <span>{customer.company}</span>
               <span className={`status status--${customer.status}`}>{customer.status}</span>
-              <span
-                className="row-actions"
-                style={{ display: "inline-flex", gap: "0.5rem", justifySelf: "end" }}
-              >
-                <button type="button" onClick={() => onEdit(customer)}>Edit</button>
-                <button type="button" onClick={() => onRemove(customer.id)}>Remove</button>
+              <span className="row-actions">
+                {onView && <button type="button" onClick={() => onView(customer.id)}>View</button>}
+                {onEdit && <button type="button" onClick={() => onEdit(customer)}>Edit</button>}
+                {onRemove && <button type="button" onClick={() => onRemove(customer.id)}>Remove</button>}
               </span>
             </li>
           ))}

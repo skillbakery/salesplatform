@@ -1,0 +1,30 @@
+.navlink {
+  color: var(--maroon);
+  text-decoration: none;
+  padding-bottom: 0.2rem;
+  border-bottom: 3px solid transparent;
+}
+
+.navlink--active {
+  font-weight: bold;
+  border-bottom-color: var(--maroon);
+}
+
+.sidebar a {
+  color: var(--maroon);
+}
+
+.detail-list {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.detail-list dt {
+  font-weight: bold;
+}
+
+.detail-list dd {
+  margin: 0;
+}

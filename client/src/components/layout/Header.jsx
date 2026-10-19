@@ -1,7 +1,7 @@
-// Header: brand and the signed-in user area. Placeholder content only.
 import { useAppContext } from '../../context/AppProvider.jsx';
+
+// Header reads the signed-in user from shared state - no props needed.
 function Header() {
-  // console.log("render Header");
   const { currentUser } = useAppContext();
   return (
     <header className="header">
