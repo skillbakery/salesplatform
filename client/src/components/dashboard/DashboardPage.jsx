@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import SummaryCard from './SummaryCard.jsx';
+import SummaryCard from './SummaryCard.tsx';
 import CustomerSection from './CustomerSection.jsx';
 import DashboardFilters from './DashboardFilters.jsx';
 import { summaryByPeriod } from '../../data/sampleData.js';

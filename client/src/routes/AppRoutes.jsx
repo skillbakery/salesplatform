@@ -1,8 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router';
 import AppLayout from '../components/layout/AppLayout.jsx';
-import DashboardPage from '../components/dashboard/DashboardPage.jsx';
+import DashboardPage from '../components/dashboard/DashboardPage.tsx';
 import CustomersPage from '../pages/CustomersPage.jsx';
-import CustomerDetailPage from '../pages/CustomerDetailPage.jsx';
+import CustomerDetailPage from '../pages/CustomerDetailPage.tsx';
 import ProductsPage from '../pages/ProductsPage.jsx';
 import SalesPage from '../pages/SalesPage.jsx';
 import ReportsPage from '../pages/ReportsPage.jsx';

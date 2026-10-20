@@ -1,0 +1,60 @@
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router';
+import SummaryCard from './SummaryCard.tsx';
+import CustomerSection from './CustomerSection.tsx';
+import DashboardFilters from './DashboardFilters.jsx';
+import { summaryByPeriod } from '../../data/sampleData.ts';
+import { useAppContext } from '../../context/AppProvider.tsx';
+import { useCustomers } from '../../hooks/useCustomers.ts';
+import type { Period, SummaryData } from '../../types/models.ts';
+
+interface CardSpec {
+  key: keyof SummaryData;
+  label: string;
+  format: (value: number) => string | number;
+}
+
+const CARDS: CardSpec[] = [
+  { key: 'totalSales', label: 'Total sales', format: (v) => `$${v.toLocaleString()}` },
+  { key: 'orderCount', label: 'Orders', format: (v) => v },
+  { key: 'customerCount', label: 'Customers', format: (v) => v },
+  { key: 'productCount', label: 'Products', format: (v) => v },
+];
+
+function DashboardPage() {
+  const { filters, setFilters } = useAppContext();
+  const { customers } = useCustomers();
+  const [selectedCard, setSelectedCard] = useState<keyof SummaryData | null>(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    document.title = `Dashboard (${customers.length} customers)`;
+  }, [customers.length]);
+
+  const summaryData: SummaryData = { ...summaryByPeriod[filters.period], customerCount: customers.length };
+  const term = filters.search.trim().toLowerCase();
+  const visibleCustomers = customers.filter((c) =>
+    [c.name, c.company, c.email].some((field) => field.toLowerCase().includes(term)),
+  );
+
+  return (
+    <>
+      <h1>Dashboard</h1>
+      <DashboardFilters
+        period={filters.period}
+        search={filters.search}
+        onPeriodChange={(period: Period) => setFilters((f) => ({ ...f, period }))}
+        onSearchChange={(search: string) => setFilters((f) => ({ ...f, search }))}
+      />
+      <div className="summary-grid">
+        {CARDS.map((card) => (
+          <SummaryCard key={card.key} label={card.label} value={card.format(summaryData[card.key])}
+            selected={selectedCard === card.key} onSelect={() => setSelectedCard(card.key)} />
+        ))}
+      </div>
+      <CustomerSection customers={visibleCustomers} onView={(id: number) => navigate(`/customers/${id}`)} />
+    </>
+  );
+}
+
+export default DashboardPage;

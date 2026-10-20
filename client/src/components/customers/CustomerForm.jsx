@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { validateCustomer } from '../../utils/validateCustomer.js';
+import { validateCustomer } from '../../utils/validateCustomer.ts';
 import { useCustomers } from '../../hooks/useCustomers.js';
 
 export const EMPTY_CUSTOMER = { name: '', email: '', phone: '', company: '', status: 'active' };

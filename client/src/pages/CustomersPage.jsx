@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import CustomerForm, { EMPTY_CUSTOMER } from '../components/customers/CustomerForm.jsx';
-import CustomerSection from '../components/dashboard/CustomerSection.jsx';
-import { useCustomers } from '../hooks/useCustomers.js';
+import CustomerForm, { EMPTY_CUSTOMER } from '../components/customers/CustomerForm.tsx';
+import CustomerSection from '../components/dashboard/CustomerSection.tsx';
+import { useCustomers } from '../hooks/useCustomers.ts';
 
 // The customers view: create, edit, remove, and jump to one customer's detail page.
 function CustomersPage() {

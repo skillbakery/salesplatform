@@ -1,4 +1,4 @@
-import { useAppContext } from '../../context/AppProvider.jsx';
+import { useAppContext } from '../../context/AppProvider.tsx';
 
 // Header reads the signed-in user from shared state - no props needed.
 function Header() {

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useAppContext } from '../../context/AppProvider.jsx';
+import { useAppContext } from '../../context/AppProvider.tsx';
 
 const DISPLAY_MS = 4000;
 
