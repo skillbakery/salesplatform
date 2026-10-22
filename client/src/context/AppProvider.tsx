@@ -1,14 +1,5 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useState,
-  type Dispatch,
-  type ReactNode,
-  type SetStateAction,
-} from 'react';
-import type { Customer, Period } from '../types/models.ts';
-import { initialCustomers } from '../data/sampleData.ts';
+import { createContext, useCallback, useContext, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
+import type { Period } from '../types/models.ts';
 
 export interface CurrentUser {
   id: number;
@@ -29,12 +20,10 @@ export interface AppNotification {
   type: NotificationType;
 }
 
-// The migration exposed that the context had no type: createContext(null)
-// told the compiler its value was always null. This interface fixes that.
+// Customer records left this context in Lab 8: server data now lives in the
+// query cache. The context keeps only client-side application state.
 interface AppContextValue {
   currentUser: CurrentUser;
-  customers: Customer[];
-  setCustomers: Dispatch<SetStateAction<Customer[]>>;
   filters: FilterState;
   setFilters: Dispatch<SetStateAction<FilterState>>;
   notifications: AppNotification[];
@@ -48,7 +37,6 @@ let nextNotificationId = 1;
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [currentUser] = useState<CurrentUser>({ id: 1, name: 'Demo Admin', role: 'admin' });
-  const [customers, setCustomers] = useState<Customer[]>(initialCustomers);
   const [filters, setFilters] = useState<FilterState>({ period: 'month', search: '' });
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
 
@@ -61,16 +49,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setNotifications((list) => list.filter((n) => n.id !== id));
   }, []);
 
-  const value: AppContextValue = {
-    currentUser,
-    customers,
-    setCustomers,
-    filters,
-    setFilters,
-    notifications,
-    notify,
-    dismiss,
-  };
+  const value: AppContextValue = { currentUser, filters, setFilters, notifications, notify, dismiss };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

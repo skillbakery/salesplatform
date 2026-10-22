@@ -1,39 +1,36 @@
 import { Link, useNavigate, useParams } from 'react-router';
-import { useCustomers } from '../hooks/useCustomers.ts';
+import RequestState from '../components/common/RequestState.tsx';
+import { useCustomer, useCustomers } from '../hooks/useCustomers.ts';
 
-// useParams() returns strings (or undefined) - the compiler forces the Number() conversion.
 function CustomerDetailPage() {
   const { id } = useParams();
+  const customerId = Number(id);
   const navigate = useNavigate();
-  const { customers, removeCustomer } = useCustomers();
-  const customer = customers.find((c) => c.id === Number(id));
+  const { data: customer, isPending, error, refetch } = useCustomer(customerId);
+  const { removeCustomer } = useCustomers();
 
-  if (!customer) {
-    return (
-      <>
-        <h1>Customer not found</h1>
-        <p>No customer has the id {id}. <Link to="/customers">Back to customers</Link></p>
-      </>
-    );
-  }
-
-  const customerId = customer.id;
-  const handleRemove = () => {
-    removeCustomer(customerId);
+  const handleRemove = async () => {
+    await removeCustomer(customerId);
     navigate('/customers');
   };
 
   return (
     <>
       <p><Link to="/customers">Back to customers</Link></p>
-      <h1>{customer.name}</h1>
-      <dl className="detail-list">
-        <dt>Email</dt><dd>{customer.email}</dd>
-        <dt>Phone</dt><dd>{customer.phone || 'Not recorded'}</dd>
-        <dt>Company</dt><dd>{customer.company || 'Not recorded'}</dd>
-        <dt>Status</dt><dd className={`status status--${customer.status}`}>{customer.status}</dd>
-      </dl>
-      <button type="button" onClick={handleRemove}>Remove customer</button>
+      <RequestState isLoading={isPending} error={error} onRetry={() => refetch()} loadingText="Loading customer...">
+        {customer && (
+          <>
+            <h1>{customer.name}</h1>
+            <dl className="detail-list">
+              <dt>Email</dt><dd>{customer.email}</dd>
+              <dt>Phone</dt><dd>{customer.phone || 'Not recorded'}</dd>
+              <dt>Company</dt><dd>{customer.company || 'Not recorded'}</dd>
+              <dt>Status</dt><dd className={`status status--${customer.status}`}>{customer.status}</dd>
+            </dl>
+            <button type="button" onClick={handleRemove}>Remove customer</button>
+          </>
+        )}
+      </RequestState>
     </>
   );
 }

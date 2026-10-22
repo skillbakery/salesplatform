@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import SummaryCard from './SummaryCard.tsx';
 import CustomerSection from './CustomerSection.tsx';
 import DashboardFilters from './DashboardFilters.jsx';
+import RequestState from '../common/RequestState.tsx';
 import { summaryByPeriod } from '../../data/sampleData.ts';
 import { useAppContext } from '../../context/AppProvider.tsx';
 import { useCustomers } from '../../hooks/useCustomers.ts';
@@ -23,7 +24,7 @@ const CARDS: CardSpec[] = [
 
 function DashboardPage() {
   const { filters, setFilters } = useAppContext();
-  const { customers } = useCustomers();
+  const { customers, isLoading, error, refetch } = useCustomers();
   const [selectedCard, setSelectedCard] = useState<keyof SummaryData | null>(null);
   const navigate = useNavigate();
 
@@ -52,7 +53,9 @@ function DashboardPage() {
             selected={selectedCard === card.key} onSelect={() => setSelectedCard(card.key)} />
         ))}
       </div>
-      <CustomerSection customers={visibleCustomers} onView={(id: number) => navigate(`/customers/${id}`)} />
+      <RequestState isLoading={isLoading} error={error} onRetry={() => refetch()} loadingText="Loading customers...">
+        <CustomerSection customers={visibleCustomers} onView={(id: number) => navigate(`/customers/${id}`)} />
+      </RequestState>
     </>
   );
 }

@@ -1,35 +1,70 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  createCustomer,
+  deleteCustomer,
+  getCustomer,
+  getCustomers,
+  updateCustomer,
+} from '../services/customerService.ts';
 import { useAppContext } from '../context/AppProvider.tsx';
 import type { Customer, CustomerInput } from '../types/models.ts';
 
-export interface UseCustomersResult {
-  customers: Customer[];
-  addCustomer: (values: CustomerInput) => Customer;
-  updateCustomer: (id: number, values: CustomerInput) => void;
-  removeCustomer: (id: number) => void;
+// Query keys name each piece of cached server data.
+export const customerKeys = {
+  all: ['customers'] as const,
+  detail: (id: number) => ['customers', id] as const,
+};
+
+// The hook keeps the same shape it had in Lab 5, but the data now comes from
+// the query cache: fetched once, shared by every component, refreshed after a change.
+export function useCustomers() {
+  const queryClient = useQueryClient();
+  const { notify } = useAppContext();
+  const query = useQuery({ queryKey: customerKeys.all, queryFn: getCustomers });
+
+  const refresh = () => queryClient.invalidateQueries({ queryKey: customerKeys.all });
+
+  const createMutation = useMutation({
+    mutationFn: (values: CustomerInput) => createCustomer(values),
+    onSuccess: (created: Customer) => {
+      refresh();
+      notify(`Added ${created.name}.`);
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, values }: { id: number; values: CustomerInput }) => updateCustomer(id, values),
+    onSuccess: (updated: Customer) => {
+      refresh();
+      notify(`Saved changes to ${updated.name}.`);
+    },
+  });
+
+  const removeMutation = useMutation({
+    mutationFn: (id: number) => deleteCustomer(id),
+    onSuccess: () => {
+      refresh();
+      notify('Customer removed.', 'info');
+    },
+  });
+
+  return {
+    customers: query.data ?? [],
+    isLoading: query.isPending,
+    error: query.error,
+    refetch: query.refetch,
+    addCustomer: (values: CustomerInput) => createMutation.mutateAsync(values),
+    updateCustomer: (id: number, values: CustomerInput) => updateMutation.mutateAsync({ id, values }),
+    removeCustomer: (id: number) => removeMutation.mutateAsync(id),
+    isSaving: createMutation.isPending || updateMutation.isPending,
+  };
 }
 
-// Custom hook: the only way components read or change customer records.
-export function useCustomers(): UseCustomersResult {
-  const { customers, setCustomers, notify } = useAppContext();
-
-  function addCustomer(values: CustomerInput): Customer {
-    const id = Math.max(0, ...customers.map((c) => c.id)) + 1;
-    const created: Customer = { ...values, id };
-    setCustomers((list) => [...list, created]);
-    notify(`Added ${values.name}.`);
-    return created;
-  }
-
-  function updateCustomer(id: number, values: CustomerInput): void {
-    setCustomers((list) => list.map((c) => (c.id === id ? { ...values, id } : c)));
-    notify(`Saved changes to ${values.name}.`);
-  }
-
-  function removeCustomer(id: number): void {
-    const target = customers.find((c) => c.id === id);
-    setCustomers((list) => list.filter((c) => c.id !== id));
-    if (target) notify(`Removed ${target.name}.`, 'info');
-  }
-
-  return { customers, addCustomer, updateCustomer, removeCustomer };
+// One customer, cached under its own key.
+export function useCustomer(id: number) {
+  return useQuery({
+    queryKey: customerKeys.detail(id),
+    queryFn: () => getCustomer(id),
+    enabled: Number.isInteger(id),
+  });
 }
