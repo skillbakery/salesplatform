@@ -5,8 +5,10 @@ import CustomerSection from './CustomerSection.tsx';
 import DashboardFilters from './DashboardFilters.jsx';
 import RequestState from '../common/RequestState.tsx';
 import { summaryByPeriod } from '../../data/sampleData.ts';
-import { useAppContext } from '../../context/AppProvider.tsx';
 import { useCustomers } from '../../hooks/useCustomers.ts';
+import { useAppDispatch, useAppSelector } from '../../store/hooks.ts';
+import { selectFilters } from '../../store/selectors.ts';
+import { setPeriod, setSearch } from '../../store/uiSlice.ts';
 import type { Period, SummaryData } from '../../types/models.ts';
 
 interface CardSpec {
@@ -23,7 +25,8 @@ const CARDS: CardSpec[] = [
 ];
 
 function DashboardPage() {
-  const { filters, setFilters } = useAppContext();
+  const filters = useAppSelector(selectFilters);
+  const dispatch = useAppDispatch();
   const { customers, isLoading, error, refetch } = useCustomers();
   const [selectedCard, setSelectedCard] = useState<keyof SummaryData | null>(null);
   const navigate = useNavigate();
@@ -44,8 +47,8 @@ function DashboardPage() {
       <DashboardFilters
         period={filters.period}
         search={filters.search}
-        onPeriodChange={(period: Period) => setFilters((f) => ({ ...f, period }))}
-        onSearchChange={(search: string) => setFilters((f) => ({ ...f, search }))}
+        onPeriodChange={(period: Period) => dispatch(setPeriod(period))}
+        onSearchChange={(search: string) => dispatch(setSearch(search))}
       />
       <div className="summary-grid">
         {CARDS.map((card) => (

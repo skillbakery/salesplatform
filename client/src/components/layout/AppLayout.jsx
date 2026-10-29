@@ -3,7 +3,7 @@ import Header from './Header.jsx';
 import NavBar from './NavBar.jsx';
 import Sidebar from './Sidebar.jsx';
 import Footer from './Footer.jsx';
-import Notifications from './Notifications.jsx';
+import Notifications from './Notifications.tsx';
 
 // Layout route: the frame persists while <Outlet /> swaps the current page.
 function AppLayout() {

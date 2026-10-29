@@ -6,7 +6,8 @@ import {
   getCustomers,
   updateCustomer,
 } from '../services/customerService.ts';
-import { useAppContext } from '../context/AppProvider.tsx';
+import { useAppDispatch } from '../store/hooks.ts';
+import { enqueueNotification } from '../store/uiSlice.ts';
 import type { Customer, CustomerInput } from '../types/models.ts';
 
 // Query keys name each piece of cached server data.
@@ -15,11 +16,10 @@ export const customerKeys = {
   detail: (id: number) => ['customers', id] as const,
 };
 
-// The hook keeps the same shape it had in Lab 5, but the data now comes from
-// the query cache: fetched once, shared by every component, refreshed after a change.
+// Server data from the query cache; notifications go to the store.
 export function useCustomers() {
   const queryClient = useQueryClient();
-  const { notify } = useAppContext();
+  const dispatch = useAppDispatch();
   const query = useQuery({ queryKey: customerKeys.all, queryFn: getCustomers });
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: customerKeys.all });
@@ -28,7 +28,7 @@ export function useCustomers() {
     mutationFn: (values: CustomerInput) => createCustomer(values),
     onSuccess: (created: Customer) => {
       refresh();
-      notify(`Added ${created.name}.`);
+      dispatch(enqueueNotification(`Added ${created.name}.`));
     },
   });
 
@@ -36,7 +36,7 @@ export function useCustomers() {
     mutationFn: ({ id, values }: { id: number; values: CustomerInput }) => updateCustomer(id, values),
     onSuccess: (updated: Customer) => {
       refresh();
-      notify(`Saved changes to ${updated.name}.`);
+      dispatch(enqueueNotification(`Saved changes to ${updated.name}.`));
     },
   });
 
@@ -44,7 +44,7 @@ export function useCustomers() {
     mutationFn: (id: number) => deleteCustomer(id),
     onSuccess: () => {
       refresh();
-      notify('Customer removed.', 'info');
+      dispatch(enqueueNotification('Customer removed.', 'info'));
     },
   });
 

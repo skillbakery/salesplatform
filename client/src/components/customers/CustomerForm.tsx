@@ -1,17 +1,21 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { validateCustomer, type FieldErrors } from '../../utils/validateCustomer.ts';
 import { useCustomers } from '../../hooks/useCustomers.ts';
+import { Alert, Button, FormField } from '../ui/index.ts';
 import type { Customer, CustomerInput } from '../../types/models.ts';
 
 export const EMPTY_CUSTOMER: CustomerInput = { name: '', email: '', phone: '', company: '', status: 'active' };
+
+const STATUS_OPTIONS = [
+  { value: 'active', label: 'Active' },
+  { value: 'inactive', label: 'Inactive' },
+];
 
 interface CustomerFormProps {
   initialValues?: CustomerInput | Customer;
   onDone?: () => void;
   onCancel?: () => void;
 }
-
-type FieldChange = ChangeEvent<HTMLInputElement | HTMLSelectElement>;
 
 function CustomerForm({ initialValues = EMPTY_CUSTOMER, onDone, onCancel }: CustomerFormProps) {
   const { addCustomer, updateCustomer, isSaving } = useCustomers();
@@ -20,7 +24,7 @@ function CustomerForm({ initialValues = EMPTY_CUSTOMER, onDone, onCancel }: Cust
   const [saveError, setSaveError] = useState<string | null>(null);
   const editingId: number | null = 'id' in initialValues ? initialValues.id : null;
 
-  function handleChange(event: FieldChange) {
+  function handleChange(event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
     const { name, value } = event.target;
     setValues((current) => ({ ...current, [name]: value }));
   }
@@ -50,51 +54,23 @@ function CustomerForm({ initialValues = EMPTY_CUSTOMER, onDone, onCancel }: Cust
   const errorCount = Object.keys(errors).length;
 
   return (
-    <form className="customer-form" onSubmit={handleSubmit} noValidate>
-      <h2>{editingId !== null ? 'Edit customer' : 'New customer'}</h2>
+    <form className="customer-form" onSubmit={handleSubmit} noValidate aria-label="Customer form">
       {errorCount > 0 && (
-        <p className="alert alert--error" role="alert">
-          Please fix {errorCount} field{errorCount > 1 ? 's' : ''} before saving.
-        </p>
+        <Alert type="error">Please fix {errorCount} field{errorCount > 1 ? 's' : ''} before saving.</Alert>
       )}
-      {saveError && <p className="alert alert--error" role="alert">Could not save: {saveError}</p>}
-      <Field label="Name" name="name" value={values.name} error={errors.name} onChange={handleChange} />
-      <Field label="Email" name="email" type="email" value={values.email} error={errors.email} onChange={handleChange} />
-      <Field label="Phone" name="phone" value={values.phone} error={errors.phone} onChange={handleChange} />
-      <Field label="Company" name="company" value={values.company} onChange={handleChange} />
-      <label className="field">
-        Status
-        <select name="status" value={values.status} onChange={handleChange}>
-          <option value="active">Active</option>
-          <option value="inactive">Inactive</option>
-        </select>
-      </label>
+      {saveError && <Alert type="error">Could not save: {saveError}</Alert>}
+      <FormField label="Name" name="name" value={values.name} error={errors.name} onChange={handleChange} />
+      <FormField label="Email" name="email" type="email" value={values.email} error={errors.email} onChange={handleChange} />
+      <FormField label="Phone" name="phone" value={values.phone} error={errors.phone} onChange={handleChange} />
+      <FormField label="Company" name="company" value={values.company} onChange={handleChange} />
+      <FormField label="Status" name="status" value={values.status} onChange={handleChange} options={STATUS_OPTIONS} />
       <div className="form-actions">
-        <button type="submit" disabled={isSaving}>
+        <Button type="submit" variant="primary" disabled={isSaving}>
           {isSaving ? 'Saving...' : editingId !== null ? 'Save changes' : 'Add customer'}
-        </button>
-        {editingId !== null && <button type="button" onClick={onCancel}>Cancel</button>}
+        </Button>
+        {onCancel && <Button onClick={onCancel}>Cancel</Button>}
       </div>
     </form>
-  );
-}
-
-interface FieldProps {
-  label: string;
-  name: keyof CustomerInput;
-  type?: 'text' | 'email';
-  value: string;
-  error?: string;
-  onChange: (event: FieldChange) => void;
-}
-
-function Field({ label, name, type = 'text', value, error, onChange }: FieldProps) {
-  return (
-    <label className="field">
-      {label}
-      <input name={name} type={type} value={value} onChange={onChange} aria-invalid={Boolean(error)} />
-      {error && <span className="field__error">{error}</span>}
-    </label>
   );
 }
 

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Alert, Spinner } from '../ui/index.ts';
 
 interface RequestStateProps {
   isLoading: boolean;
@@ -8,21 +9,14 @@ interface RequestStateProps {
   children: ReactNode;
 }
 
-// Renders the right thing for each stage of a request's lifecycle.
+// Renders the right thing for each stage of a request's lifecycle - now built from the UI kit.
 function RequestState({ isLoading, error, onRetry, loadingText, children }: RequestStateProps) {
-  if (isLoading) {
-    return (
-      <p className="loading" role="status">
-        <span className="spinner" aria-hidden="true" /> {loadingText}
-      </p>
-    );
-  }
+  if (isLoading) return <Spinner label={loadingText} />;
   if (error) {
     return (
-      <div className="alert alert--error" role="alert">
-        <p>{error.message}</p>
-        {onRetry && <button type="button" onClick={onRetry}>Try again</button>}
-      </div>
+      <Alert type="error" onRetry={onRetry}>
+        {error.message}
+      </Alert>
     );
   }
   return <>{children}</>;
