@@ -8,8 +8,8 @@ course.
 
 | Tier | Technology | Folder | Responsibility |
 |------|------------|--------|----------------|
-| Presentation | React (Vite) | `client/` | Renders the interface in the browser and reacts to the user |
-| Application | Node.js + Express | `server/` (from Lab 10) | Receives HTTP requests, applies business rules, returns JSON |
+| Presentation | React + TypeScript (Vite) | `client/` | Renders the interface in the browser and reacts to the user |
+| Application | Node.js + Express | `server/` | Receives HTTP requests, applies business rules, returns JSON |
 | Data | PostgreSQL | `server/db/` (from Lab 13) | Stores customers, products and sales permanently |
 
 ## Run the client
@@ -20,24 +20,29 @@ npm install
 npm run dev
 ```
 
-Open the address Vite prints (normally http://localhost:5173).
+## Run the server
 
-## Component map
-
-```
-App
-  Header
-  NavBar
-  Sidebar
-  DashboardPage
-    SummaryCard x 4
-    CustomerSection
-  Footer
+```bash
+cd server
+cp .env.example .env      # Windows PowerShell: Copy-Item .env.example .env
+npm install
+npm run dev
 ```
 
-- `components/layout/` - shared page frame (Header, NavBar, Sidebar, Footer)
-- `components/dashboard/` - feature components for the dashboard
+## API
+
+| Method | Path | Success | Failure |
+|--------|------|---------|---------|
+| GET | /health | 200 | - |
+| GET | /api/customers?search=&status= | 200 array | - |
+| GET | /api/customers/:id | 200 object | 404 |
+| POST | /api/customers | 201 object | - |
+| PUT | /api/customers/:id | 200 object | 404 |
+| DELETE | /api/customers/:id | 204 empty | 404 |
+
+Saved requests: `server/docs/sales-platform.postman_collection.json`
+(import into Postman or Thunder Client).
 
 ## Status
 
-Lab 2 complete: static page frame built from single-purpose components.
+Lab 11 complete: Express application with five customer endpoints over an in-memory array.

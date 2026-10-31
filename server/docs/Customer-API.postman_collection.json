@@ -1,0 +1,198 @@
+{
+  "info": {
+    "name": "Customer API (In-Memory)",
+    "description": "Collection for the in-memory Customer endpoints from Lesson 11.3 plus the /health route.\n\nEndpoints:\n- GET /health\n- GET /api/customers (list, optional search & status filters)\n- GET /api/customers/:id (read one)\n- POST /api/customers (create)\n- PUT /api/customers/:id (update)\n- DELETE /api/customers/:id (delete)\n\nNotes from the lecture:\n- Data lives only in process memory. Restart resets to the four seeded customers.\n- IDs are never reused. nextId() continues counting (5, 6, 7…).\n- pickFields whitelist: name, email, phone, company, status. Client-supplied id is ignored.\n- No validation yet (empty create still succeeds — fixed in Lab 12).\n- Delete returns 204 No Content.\n- Second delete or get of missing id returns 404.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            },
+            "description": "Health check endpoint. Confirms the server process is running."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Customers",
+      "item": [
+        {
+          "name": "List Customers (all)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/customers",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "customers"]
+            },
+            "description": "GET /api/customers → 200 + array of all customers.\nEmpty array is still a successful response."
+          },
+          "response": []
+        },
+        {
+          "name": "List Customers (with filters)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/customers?search=&status=",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "customers"],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Optional case-insensitive search on name, email, company"
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "Optional exact status filter (e.g. active)"
+                }
+              ]
+            },
+            "description": "GET /api/customers?search=&status=\nBoth filters are optional. Empty search matches everything. Omitted status matches either status."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Customer by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/customers/{{customerId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "customers", "{{customerId}}"]
+            },
+            "description": "GET /api/customers/:id → 200 + customer object, or 404 if not found.\nRoute params arrive as strings; the controller converts with Number()."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  if (body && body.id) {",
+                  "    pm.environment.set('newCustomerId', body.id);",
+                  "    pm.environment.set('customerId', body.id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New Customer\",\n  \"email\": \"new@example.com\",\n  \"phone\": \"555-0100\",\n  \"company\": \"Acme\",\n  \"status\": \"active\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/customers",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "customers"]
+            },
+            "description": "POST /api/customers → 201 + created object.\nServer assigns id via nextId(). Defaults are applied first, then pickFields overrides.\nClient-supplied id is ignored (not in whitelist).\nOn success this request saves the new id into the environment variables customerId and newCustomerId."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Customer",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"inactive\",\n  \"company\": \"Updated Co\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/customers/{{customerId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "customers", "{{customerId}}"]
+            },
+            "description": "PUT /api/customers/:id → 200 + updated customer, or 404.\nMerges pickFields(req.body) into the existing record while preserving the authoritative id.\nPartial updates are supported (status-only update works)."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Customer",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/customers/{{customerId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "customers", "{{customerId}}"]
+            },
+            "description": "DELETE /api/customers/:id → 204 No Content on success, or 404 if already gone.\nRemoves the record from the in-memory array. IDs are never reused."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Missing Customer (expect 404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/customers/99999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "customers", "99999"]
+            },
+            "description": "Demonstrates the 404 path for an unknown id."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "customerId",
+      "value": "1"
+    }
+  ]
+}
