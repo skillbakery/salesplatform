@@ -44,13 +44,56 @@
           "request": {
             "method": "PUT",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"status\": \"inactive\"\n}" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Amara Okafor\",\n  \"email\": \"amara@brightline.example\",\n  \"status\": \"inactive\"\n}"
+            },
             "url": "{{baseUrl}}/api/customers/1"
           }
         },
         {
           "name": "Delete customer 2",
           "request": { "method": "DELETE", "url": "{{baseUrl}}/api/customers/2" }
+        }
+      ]
+    },
+    {
+      "name": "Failure cases",
+      "item": [
+        {
+          "name": "Create with missing name (expect 400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"nobody@example.com\"\n}" },
+            "url": "{{baseUrl}}/api/customers"
+          }
+        },
+        {
+          "name": "Create with bad email and phone (expect 400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Bad Data\",\n  \"email\": \"not-an-email\",\n  \"phone\": \"12-34\"\n}" },
+            "url": "{{baseUrl}}/api/customers"
+          }
+        },
+        {
+          "name": "Malformed JSON body (expect 400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"name\": " },
+            "url": "{{baseUrl}}/api/customers"
+          }
+        },
+        {
+          "name": "Unknown customer id (expect 404)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/customers/999" }
+        },
+        {
+          "name": "Unmatched route (expect 404)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/does-not-exist" }
         }
       ]
     }

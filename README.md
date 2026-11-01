@@ -29,20 +29,30 @@ npm install
 npm run dev
 ```
 
+## Request pipeline
+
+```
+request -> requestLogger -> express.json -> router -> [validateCustomer] -> controller
+                                                    \-> notFound -> errorHandler -> response
+```
+
+## Response envelope
+
+Success: `{ "success": true, "data": ... }` - Failure: `{ "success": false, "error": { "message": "...", "details": { ... } } }`
+
 ## API
 
 | Method | Path | Success | Failure |
 |--------|------|---------|---------|
 | GET | /health | 200 | - |
-| GET | /api/customers?search=&status= | 200 array | - |
-| GET | /api/customers/:id | 200 object | 404 |
-| POST | /api/customers | 201 object | - |
-| PUT | /api/customers/:id | 200 object | 404 |
-| DELETE | /api/customers/:id | 204 empty | 404 |
+| GET | /api/customers?search=&status= | 200 | - |
+| GET | /api/customers/:id | 200 | 404 |
+| POST | /api/customers | 201 | 400 (field details) |
+| PUT | /api/customers/:id | 200 | 400, 404 |
+| DELETE | /api/customers/:id | 204 | 404 |
 
-Saved requests: `server/docs/sales-platform.postman_collection.json`
-(import into Postman or Thunder Client).
+Saved requests: `server/docs/sales-platform.postman_collection.json`.
 
 ## Status
 
-Lab 11 complete: Express application with five customer endpoints over an in-memory array.
+Lab 12 complete: logging, validation, not-found fallback, central error handling, response envelope.

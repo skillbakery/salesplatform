@@ -1,8 +1,9 @@
 import { customers, nextId } from '../models/customerStore.js';
+import { NotFoundError } from '../utils/errors.js';
+import { sendNoContent, sendSuccess } from '../utils/respond.js';
 
 const FIELDS = ['name', 'email', 'phone', 'company', 'status'];
 
-// Copy only the known fields from the body - never trust the whole object.
 function pickFields(body = {}) {
   const picked = {};
   for (const field of FIELDS) {
@@ -11,7 +12,14 @@ function pickFields(body = {}) {
   return picked;
 }
 
-// GET /api/customers?search=&status=   -> 200 + array
+function findIndexOrThrow(rawId) {
+  const index = customers.findIndex((c) => c.id === Number(rawId));
+  if (index === -1) throw new NotFoundError(`Customer ${rawId} not found.`);
+  return index;
+}
+
+// Controllers now only describe the happy path; failures are thrown and
+// the central error handler turns them into responses.
 export function listCustomers(req, res) {
   const search = (req.query.search ?? '').toLowerCase();
   const { status } = req.query;
@@ -20,44 +28,27 @@ export function listCustomers(req, res) {
     const matchesStatus = !status || c.status === status;
     return matchesSearch && matchesStatus;
   });
-  res.status(200).json(result);
+  sendSuccess(res, result);
 }
 
-// GET /api/customers/:id   -> 200 + object, or 404
 export function getCustomer(req, res) {
-  const id = Number(req.params.id); // route parameters always arrive as strings
-  const customer = customers.find((c) => c.id === id);
-  if (!customer) {
-    return res.status(404).json({ message: `Customer ${req.params.id} not found` });
-  }
-  res.status(200).json(customer);
+  sendSuccess(res, customers[findIndexOrThrow(req.params.id)]);
 }
 
-// POST /api/customers   -> 201 + the created object
 export function createCustomer(req, res) {
   const customer = { id: nextId(), status: 'active', phone: '', company: '', ...pickFields(req.body) };
   customers.push(customer);
-  res.status(201).json(customer);
+  sendSuccess(res, customer, 201);
 }
 
-// PUT /api/customers/:id   -> 200 + the updated object, or 404
 export function updateCustomer(req, res) {
-  const id = Number(req.params.id);
-  const index = customers.findIndex((c) => c.id === id);
-  if (index === -1) {
-    return res.status(404).json({ message: `Customer ${req.params.id} not found` });
-  }
-  customers[index] = { ...customers[index], ...pickFields(req.body), id };
-  res.status(200).json(customers[index]);
+  const index = findIndexOrThrow(req.params.id);
+  customers[index] = { ...customers[index], ...pickFields(req.body), id: customers[index].id };
+  sendSuccess(res, customers[index]);
 }
 
-// DELETE /api/customers/:id   -> 204 with no body, or 404
 export function deleteCustomer(req, res) {
-  const id = Number(req.params.id);
-  const index = customers.findIndex((c) => c.id === id);
-  if (index === -1) {
-    return res.status(404).json({ message: `Customer ${req.params.id} not found` });
-  }
+  const index = findIndexOrThrow(req.params.id);
   customers.splice(index, 1);
-  res.status(204).end();
+  sendNoContent(res);
 }
