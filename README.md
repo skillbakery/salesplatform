@@ -10,7 +10,23 @@ course.
 |------|------------|--------|----------------|
 | Presentation | React + TypeScript (Vite) | `client/` | Renders the interface in the browser and reacts to the user |
 | Application | Node.js + Express | `server/` | Receives HTTP requests, applies business rules, returns JSON |
-| Data | PostgreSQL | `server/db/` (from Lab 13) | Stores customers, products and sales permanently |
+| Data | PostgreSQL | `server/db/` | Stores customers, products and sales permanently |
+
+## Database
+
+```bash
+createdb -U postgres salesdb
+psql -U postgres -d salesdb -f server/db/schema.sql
+psql -U postgres -d salesdb -f server/db/seed.sql
+psql -U postgres -d salesdb -f server/db/queries.sql
+```
+
+Tables: `users`, `customers`, `products`, `sales` (header), `sale_items` (lines).
+
+```
+customers 1 ---< sales 1 ---< sale_items >--- 1 products
+users     1 ---< sales
+```
 
 ## Run the client
 
@@ -55,4 +71,5 @@ Saved requests: `server/docs/sales-platform.postman_collection.json`.
 
 ## Status
 
-Lab 12 complete: logging, validation, not-found fallback, central error handling, response envelope.
+Lab 13 complete: five-table schema with keys and constraints, seed data, query file.
+The API still serves the in-memory array; Lab 14 connects it to salesdb.
