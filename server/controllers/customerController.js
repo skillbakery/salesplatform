@@ -1,54 +1,40 @@
-import { customers, nextId } from '../models/customerStore.js';
-import { NotFoundError } from '../utils/errors.js';
+import * as customerService from '../services/customerService.js';
+import { NotFoundError, ValidationError } from '../utils/errors.js';
+import { parseId } from '../utils/params.js';
 import { sendNoContent, sendSuccess } from '../utils/respond.js';
 
-const FIELDS = ['name', 'email', 'phone', 'company', 'status'];
+// Controllers orchestrate: read the request, call a service, send the reply.
+// They contain no SQL and no business rules.
 
-function pickFields(body = {}) {
-  const picked = {};
-  for (const field of FIELDS) {
-    if (body[field] !== undefined) picked[field] = body[field];
+export async function listCustomers(req, res) {
+  const { search, status, sort } = req.query;
+  if (status && !['active', 'inactive'].includes(status)) {
+    throw new ValidationError({ status: 'status must be active or inactive.' });
   }
-  return picked;
+  if (sort && !(sort in customerService.SORTS)) {
+    throw new ValidationError({ sort: `sort must be one of: ${Object.keys(customerService.SORTS).join(', ')}.` });
+  }
+  sendSuccess(res, await customerService.listCustomers({ search, status, sort }));
 }
 
-function findIndexOrThrow(rawId) {
-  const index = customers.findIndex((c) => c.id === Number(rawId));
-  if (index === -1) throw new NotFoundError(`Customer ${rawId} not found.`);
-  return index;
+export async function getCustomer(req, res) {
+  const customer = await customerService.getCustomer(parseId(req.params.id));
+  if (!customer) throw new NotFoundError(`Customer ${req.params.id} not found.`);
+  sendSuccess(res, customer);
 }
 
-// Controllers now only describe the happy path; failures are thrown and
-// the central error handler turns them into responses.
-export function listCustomers(req, res) {
-  const search = (req.query.search ?? '').toLowerCase();
-  const { status } = req.query;
-  const result = customers.filter((c) => {
-    const matchesSearch = !search || [c.name, c.email, c.company].some((f) => f.toLowerCase().includes(search));
-    const matchesStatus = !status || c.status === status;
-    return matchesSearch && matchesStatus;
-  });
-  sendSuccess(res, result);
+export async function createCustomer(req, res) {
+  sendSuccess(res, await customerService.createCustomer(req.body), 201);
 }
 
-export function getCustomer(req, res) {
-  sendSuccess(res, customers[findIndexOrThrow(req.params.id)]);
+export async function updateCustomer(req, res) {
+  const customer = await customerService.updateCustomer(parseId(req.params.id), req.body);
+  if (!customer) throw new NotFoundError(`Customer ${req.params.id} not found.`);
+  sendSuccess(res, customer);
 }
 
-export function createCustomer(req, res) {
-  const customer = { id: nextId(), status: 'active', phone: '', company: '', ...pickFields(req.body) };
-  customers.push(customer);
-  sendSuccess(res, customer, 201);
-}
-
-export function updateCustomer(req, res) {
-  const index = findIndexOrThrow(req.params.id);
-  customers[index] = { ...customers[index], ...pickFields(req.body), id: customers[index].id };
-  sendSuccess(res, customers[index]);
-}
-
-export function deleteCustomer(req, res) {
-  const index = findIndexOrThrow(req.params.id);
-  customers.splice(index, 1);
+export async function deleteCustomer(req, res) {
+  const deleted = await customerService.deleteCustomer(parseId(req.params.id));
+  if (!deleted) throw new NotFoundError(`Customer ${req.params.id} not found.`);
   sendNoContent(res);
 }

@@ -1,23 +1,27 @@
 import express from 'express';
 import customerRoutes from './routes/customerRoutes.js';
+import productRoutes from './routes/productRoutes.js';
+import saleRoutes from './routes/saleRoutes.js';
 import { requestLogger } from './middleware/requestLogger.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { sendSuccess } from './utils/respond.js';
+import { checkDatabase } from './db/pool.js';
 
 const app = express();
 
-// ORDER MATTERS: middleware runs top to bottom for every request.
-app.use(requestLogger);          // 1. log every request, whatever happens next
-app.use(express.json());         // 2. parse JSON bodies into req.body
+app.use(requestLogger);
+app.use(express.json());
 
-app.get('/health', (req, res) => {
-  sendSuccess(res, { status: 'ok', uptimeSeconds: Math.round(process.uptime()) });
+app.get('/health', async (req, res) => {
+  sendSuccess(res, { status: 'ok', database: await checkDatabase(), uptimeSeconds: Math.round(process.uptime()) });
 });
 
-app.use('/api/customers', customerRoutes); // 3. routes
+app.use('/api/customers', customerRoutes);
+app.use('/api/products', productRoutes);
+app.use('/api/sales', saleRoutes);
 
-app.use(notFound);               // 4. nothing matched -> 404
-app.use(errorHandler);           // 5. every error ends here (must be last)
+app.use(notFound);
+app.use(errorHandler);
 
 export default app;

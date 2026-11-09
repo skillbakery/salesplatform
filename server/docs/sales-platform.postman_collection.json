@@ -5,33 +5,53 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3000" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    }
   ],
   "item": [
     {
       "name": "Health check",
-      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
     },
     {
       "name": "Customers",
       "item": [
         {
           "name": "List customers",
-          "request": { "method": "GET", "url": "{{baseUrl}}/api/customers" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers"
+          }
         },
         {
-          "name": "Search customers by text and status",
-          "request": { "method": "GET", "url": "{{baseUrl}}/api/customers?search=summit&status=active" }
+          "name": "Search, filter and sort",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers?search=lab&status=active&sort=-name"
+          }
         },
         {
           "name": "Get customer 1",
-          "request": { "method": "GET", "url": "{{baseUrl}}/api/customers/1" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers/1"
+          }
         },
         {
           "name": "Create customer",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"Lena Fischer\",\n  \"email\": \"lena@alpinetools.example\",\n  \"phone\": \"5550199921\",\n  \"company\": \"Alpine Tools\",\n  \"status\": \"active\"\n}"
@@ -43,17 +63,111 @@
           "name": "Update customer 1",
           "request": {
             "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Amara Okafor\",\n  \"email\": \"amara@brightline.example\",\n  \"status\": \"inactive\"\n}"
+              "raw": "{\n  \"name\": \"Amara Okafor\",\n  \"email\": \"amara@brightline.example\",\n  \"phone\": \"5550142233\",\n  \"company\": \"Brightline Retail\",\n  \"status\": \"inactive\"\n}"
             },
             "url": "{{baseUrl}}/api/customers/1"
           }
         },
         {
+          "name": "Delete customer 8",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/customers/8"
+          }
+        },
+        {
+          "name": "Search customers by text and status",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers?search=summit&status=active"
+          }
+        },
+        {
           "name": "Delete customer 2",
-          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/customers/2" }
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/customers/2"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "List products",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products"
+          }
+        },
+        {
+          "name": "Get product 1",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products/1"
+          }
+        },
+        {
+          "name": "Create product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"PAD-060\",\n  \"name\": \"Desk Mat\",\n  \"price\": 24.5,\n  \"stock\": 80\n}"
+            },
+            "url": "{{baseUrl}}/api/products"
+          }
+        },
+        {
+          "name": "Update product 1",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"DSK-100\",\n  \"name\": \"Standing Desk\",\n  \"price\": 479,\n  \"stock\": 25\n}"
+            },
+            "url": "{{baseUrl}}/api/products/1"
+          }
+        },
+        {
+          "name": "Delete product 10",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/products/10"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sales",
+      "item": [
+        {
+          "name": "List sales",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/sales"
+          }
         }
       ]
     },
@@ -61,20 +175,88 @@
       "name": "Failure cases",
       "item": [
         {
+          "name": "Duplicate customer email (expect 409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Copy Cat\",\n  \"email\": \"amara@brightline.example\"\n}"
+            },
+            "url": "{{baseUrl}}/api/customers"
+          }
+        },
+        {
+          "name": "Delete customer with sales (expect 400)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/customers/1"
+          }
+        },
+        {
+          "name": "Non-numeric id (expect 400)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers/abc"
+          }
+        },
+        {
+          "name": "Unknown customer id (expect 404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers/999"
+          }
+        },
+        {
+          "name": "Bad sort key (expect 400)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers?sort=password"
+          }
+        },
+        {
           "name": "Create with missing name (expect 400)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"nobody@example.com\"\n}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nobody@example.com\"\n}"
+            },
             "url": "{{baseUrl}}/api/customers"
+          }
+        },
+        {
+          "name": "Unmatched route (expect 404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/does-not-exist"
           }
         },
         {
           "name": "Create with bad email and phone (expect 400)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Bad Data\",\n  \"email\": \"not-an-email\",\n  \"phone\": \"12-34\"\n}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bad Data\",\n  \"email\": \"not-an-email\",\n  \"phone\": \"12-34\"\n}"
+            },
             "url": "{{baseUrl}}/api/customers"
           }
         },
@@ -82,18 +264,18 @@
           "name": "Malformed JSON body (expect 400)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{ \"name\": " },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"name\": "
+            },
             "url": "{{baseUrl}}/api/customers"
           }
-        },
-        {
-          "name": "Unknown customer id (expect 404)",
-          "request": { "method": "GET", "url": "{{baseUrl}}/api/customers/999" }
-        },
-        {
-          "name": "Unmatched route (expect 404)",
-          "request": { "method": "GET", "url": "{{baseUrl}}/api/does-not-exist" }
         }
       ]
     }

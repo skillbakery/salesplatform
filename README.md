@@ -28,19 +28,28 @@ customers 1 ---< sales 1 ---< sale_items >--- 1 products
 users     1 ---< sales
 ```
 
-## Run the client
-
-```bash
-cd client
-npm install
-npm run dev
-```
-
 ## Run the server
 
 ```bash
 cd server
-cp .env.example .env      # Windows PowerShell: Copy-Item .env.example .env
+cp .env.example .env      # then set DATABASE_URL to your own password
+npm install
+npm run dev
+```
+
+## Server layers
+
+```
+routes/       declare: method + path -> controller
+controllers/  orchestrate: read request, call service, send reply
+services/     own the SQL: parameterized queries only
+db/pool.js    one shared connection pool
+```
+
+## Run the client
+
+```bash
+cd client
 npm install
 npm run dev
 ```
@@ -60,16 +69,21 @@ Success: `{ "success": true, "data": ... }` - Failure: `{ "success": false, "err
 
 | Method | Path | Success | Failure |
 |--------|------|---------|---------|
-| GET | /health | 200 | - |
-| GET | /api/customers?search=&status= | 200 | - |
-| GET | /api/customers/:id | 200 | 404 |
-| POST | /api/customers | 201 | 400 (field details) |
-| PUT | /api/customers/:id | 200 | 400, 404 |
-| DELETE | /api/customers/:id | 204 | 404 |
+| GET | /health | 200 (reports database up/down) | - |
+| GET | /api/customers?search=&status=&sort= | 200 | 400 bad status/sort |
+| GET | /api/customers/:id | 200 | 400, 404 |
+| POST | /api/customers | 201 | 400, 409 duplicate email |
+| PUT | /api/customers/:id | 200 | 400, 404, 409 |
+| DELETE | /api/customers/:id | 204 | 400 has sales, 404 |
+| GET/POST | /api/products | 200 / 201 | 400, 409 duplicate SKU |
+| GET/PUT/DELETE | /api/products/:id | 200 / 200 / 204 | 400, 404 |
+| GET | /api/sales | 200 | - |
+
+Sort keys: `name`, `-name`, `company`, `-company`, `newest`, `oldest`.
+A lost database connection returns 503.
 
 Saved requests: `server/docs/sales-platform.postman_collection.json`.
 
 ## Status
 
-Lab 13 complete: five-table schema with keys and constraints, seed data, query file.
-The API still serves the in-memory array; Lab 14 connects it to salesdb.
+Lab 14 complete: every endpoint backed by parameterized SQL through a connection pool.
