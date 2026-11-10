@@ -1,5 +1,6 @@
 import { Link, useNavigate, useParams } from 'react-router';
 import RequestState from '../components/common/RequestState.tsx';
+import { Button } from '../components/ui/index.ts';
 import { useCustomer, useCustomers } from '../hooks/useCustomers.ts';
 
 function CustomerDetailPage() {
@@ -9,8 +10,8 @@ function CustomerDetailPage() {
   const { data: customer, isPending, error, refetch } = useCustomer(customerId);
   const { removeCustomer } = useCustomers();
 
-  const handleRemove = async () => {
-    await removeCustomer(customerId);
+  const handleRemove = () => {
+    removeCustomer(customerId);
     navigate('/customers');
   };
 
@@ -27,7 +28,7 @@ function CustomerDetailPage() {
               <dt>Company</dt><dd>{customer.company || 'Not recorded'}</dd>
               <dt>Status</dt><dd className={`status status--${customer.status}`}>{customer.status}</dd>
             </dl>
-            <button type="button" onClick={handleRemove}>Remove customer</button>
+            <Button variant="danger" onClick={handleRemove}>Remove customer</Button>
           </>
         )}
       </RequestState>

@@ -1,13 +1,20 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// Vite serves the React app during development and bundles it for production.
-// The test block configures Vitest: a simulated browser (jsdom) and a setup file.
 export default defineConfig({
   plugins: [react()],
   build: { rollupOptions: { treeshake: false } },
   server: {
     port: 5173,
+    // Development proxy: a request the page makes to /api/... is forwarded by
+    // Vite to the Express server, so the browser sees a same-origin call.
+    // Use it by setting VITE_API_BASE_URL=/api in client/.env.
+    proxy: {
+      '/api': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+      },
+    },
   },
   test: {
     environment: 'jsdom',

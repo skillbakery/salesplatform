@@ -10,18 +10,17 @@ import { useAppDispatch } from '../store/hooks.ts';
 import { enqueueNotification } from '../store/uiSlice.ts';
 import type { Customer, CustomerInput } from '../types/models.ts';
 
-// Query keys name each piece of cached server data.
 export const customerKeys = {
   all: ['customers'] as const,
   detail: (id: number) => ['customers', id] as const,
 };
 
-// Server data from the query cache; notifications go to the store.
 export function useCustomers() {
   const queryClient = useQueryClient();
   const dispatch = useAppDispatch();
-  const query = useQuery({ queryKey: customerKeys.all, queryFn: getCustomers });
+  const query = useQuery({ queryKey: customerKeys.all, queryFn: () => getCustomers() });
 
+  // After any change, mark every customer query stale so lists and detail views refetch.
   const refresh = () => queryClient.invalidateQueries({ queryKey: customerKeys.all });
 
   const createMutation = useMutation({
@@ -46,6 +45,9 @@ export function useCustomers() {
       refresh();
       dispatch(enqueueNotification('Customer removed.', 'info'));
     },
+    onError: (error: Error) => {
+      dispatch(enqueueNotification(`Could not remove customer: ${error.message}`, 'error'));
+    },
   });
 
   return {
@@ -55,12 +57,11 @@ export function useCustomers() {
     refetch: query.refetch,
     addCustomer: (values: CustomerInput) => createMutation.mutateAsync(values),
     updateCustomer: (id: number, values: CustomerInput) => updateMutation.mutateAsync({ id, values }),
-    removeCustomer: (id: number) => removeMutation.mutateAsync(id),
+    removeCustomer: (id: number) => removeMutation.mutate(id),
     isSaving: createMutation.isPending || updateMutation.isPending,
   };
 }
 
-// One customer, cached under its own key.
 export function useCustomer(id: number) {
   return useQuery({
     queryKey: customerKeys.detail(id),

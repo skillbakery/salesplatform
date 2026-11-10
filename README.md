@@ -12,30 +12,38 @@ course.
 | Application | Node.js + Express | `server/` | Receives HTTP requests, applies business rules, returns JSON |
 | Data | PostgreSQL | `server/db/` | Stores customers, products and sales permanently |
 
-## Database
+## Run everything locally
 
 ```bash
+# 1. database
 createdb -U postgres salesdb
 psql -U postgres -d salesdb -f server/db/schema.sql
 psql -U postgres -d salesdb -f server/db/seed.sql
-psql -U postgres -d salesdb -f server/db/queries.sql
-```
 
-Tables: `users`, `customers`, `products`, `sales` (header), `sale_items` (lines).
-
-```
-customers 1 ---< sales 1 ---< sale_items >--- 1 products
-users     1 ---< sales
-```
-
-## Run the server
-
-```bash
+# 2. API  (terminal 1)
 cd server
-cp .env.example .env      # then set DATABASE_URL to your own password
+cp .env.example .env      # set DATABASE_URL; CLIENT_ORIGIN=http://localhost:5173
 npm install
-npm run dev
+npm run dev               # http://localhost:3000
+
+# 3. client  (terminal 2)
+cd client
+cp .env.example .env      # VITE_API_BASE_URL=http://localhost:3000/api  (or /api for the proxy)
+npm install
+npm run dev               # http://localhost:5173
 ```
+
+## One round trip
+
+```
+CustomerForm (React) -> useCustomers mutation -> customerService.createCustomer
+  -> apiClient.request  --HTTP POST /api/customers-->  Express: cors -> json -> validateCustomer
+  -> customerController.createCustomer -> customerService (SQL INSERT ... RETURNING)
+  -> PostgreSQL row -> { success, data } -> query cache invalidated -> list refetches
+```
+
+Locate a fault by checking each hop: the browser Network tab (request sent? status?),
+the server log line (request received? status?), then SQL in psql (row present?).
 
 ## Server layers
 
@@ -46,18 +54,10 @@ services/     own the SQL: parameterized queries only
 db/pool.js    one shared connection pool
 ```
 
-## Run the client
-
-```bash
-cd client
-npm install
-npm run dev
-```
-
 ## Request pipeline
 
 ```
-request -> requestLogger -> express.json -> router -> [validateCustomer] -> controller
+request -> requestLogger -> cors -> express.json -> router -> [validateCustomer] -> controller
                                                     \-> notFound -> errorHandler -> response
 ```
 
@@ -86,4 +86,4 @@ Saved requests: `server/docs/sales-platform.postman_collection.json`.
 
 ## Status
 
-Lab 14 complete: every endpoint backed by parameterized SQL through a connection pool.
+Lab 15 complete: the customer feature runs live from React through Express to PostgreSQL.

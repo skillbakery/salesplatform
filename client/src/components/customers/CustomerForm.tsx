@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { validateCustomer, type FieldErrors } from '../../utils/validateCustomer.ts';
 import { useCustomers } from '../../hooks/useCustomers.ts';
+import { ApiError } from '../../services/apiClient.ts';
 import { Alert, Button, FormField } from '../ui/index.ts';
 import type { Customer, CustomerInput } from '../../types/models.ts';
 
@@ -47,6 +48,11 @@ function CustomerForm({ initialValues = EMPTY_CUSTOMER, onDone, onCancel }: Cust
       setValues(EMPTY_CUSTOMER);
       onDone?.();
     } catch (error) {
+      // The server is the final authority: show its field messages beside the inputs
+      // (e.g. 409 "This email is already in use.") and its summary above the form.
+      if (error instanceof ApiError && error.fieldErrors) {
+        setErrors(error.fieldErrors as FieldErrors);
+      }
       setSaveError(error instanceof Error ? error.message : 'Saving failed.');
     }
   }
