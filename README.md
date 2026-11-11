@@ -15,23 +15,28 @@ course.
 ## Run everything locally
 
 ```bash
-# 1. database
 createdb -U postgres salesdb
 psql -U postgres -d salesdb -f server/db/schema.sql
 psql -U postgres -d salesdb -f server/db/seed.sql
 
-# 2. API  (terminal 1)
-cd server
-cp .env.example .env      # set DATABASE_URL; CLIENT_ORIGIN=http://localhost:5173
-npm install
-npm run dev               # http://localhost:3000
-
-# 3. client  (terminal 2)
-cd client
-cp .env.example .env      # VITE_API_BASE_URL=http://localhost:3000/api  (or /api for the proxy)
-npm install
-npm run dev               # http://localhost:5173
+cd server && cp .env.example .env && npm install && npm run dev     # terminal 1
+cd client && cp .env.example .env && npm install && npm run dev     # terminal 2, from the repository root
 ```
+
+## Sales: one header, many lines
+
+```
+SaleForm (customer + lines, live total)
+  -> POST /api/sales { customerId, items: [ { productId, quantity } ] }
+  -> validateSale (whole payload)
+  -> saleService.createSale: BEGIN
+       check customer -> INSERT sales header
+       per line: take stock -> INSERT sale_items at the CURRENT product price
+       UPDATE sales.total = SUM(line_total)
+     COMMIT   (any failure -> ROLLBACK: nothing is saved)
+```
+
+Check totals: `psql -U postgres -d salesdb -f server/db/verify-sales.sql`
 
 ## One round trip
 
@@ -69,21 +74,17 @@ Success: `{ "success": true, "data": ... }` - Failure: `{ "success": false, "err
 
 | Method | Path | Success | Failure |
 |--------|------|---------|---------|
-| GET | /health | 200 (reports database up/down) | - |
-| GET | /api/customers?search=&status=&sort= | 200 | 400 bad status/sort |
-| GET | /api/customers/:id | 200 | 400, 404 |
-| POST | /api/customers | 201 | 400, 409 duplicate email |
-| PUT | /api/customers/:id | 200 | 400, 404, 409 |
-| DELETE | /api/customers/:id | 204 | 400 has sales, 404 |
-| GET/POST | /api/products | 200 / 201 | 400, 409 duplicate SKU |
+| GET | /health | 200 | - |
+| GET/POST | /api/customers | 200 / 201 | 400, 409 |
+| GET/PUT/DELETE | /api/customers/:id | 200 / 200 / 204 | 400, 404, 409 |
+| GET/POST | /api/products | 200 / 201 | 400, 409 |
 | GET/PUT/DELETE | /api/products/:id | 200 / 200 / 204 | 400, 404 |
-| GET | /api/sales | 200 | - |
-
-Sort keys: `name`, `-name`, `company`, `-company`, `newest`, `oldest`.
-A lost database connection returns 503.
+| GET | /api/sales | 200 (history, customer name joined) | - |
+| GET | /api/sales/:id | 200 (header + items) | 400, 404 |
+| POST | /api/sales | 201 (created sale with items) | 400 (rolled back) |
 
 Saved requests: `server/docs/sales-platform.postman_collection.json`.
 
 ## Status
 
-Lab 15 complete: the customer feature runs live from React through Express to PostgreSQL.
+Lab 16 complete: transactional sales from form to database and back.

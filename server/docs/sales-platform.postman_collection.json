@@ -163,6 +163,71 @@
       "name": "Sales",
       "item": [
         {
+          "name": "Sales history",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/sales"
+          }
+        },
+        {
+          "name": "Sale 2 with items",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/sales/2"
+          }
+        },
+        {
+          "name": "Create sale",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": 5,\n  \"items\": [\n    { \"productId\": 4, \"quantity\": 2 },\n    { \"productId\": 9, \"quantity\": 5 }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/sales"
+          }
+        },
+        {
+          "name": "Create sale - too much stock (expect 400, rolled back)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": 5,\n  \"items\": [\n    { \"productId\": 4, \"quantity\": 1 },\n    { \"productId\": 10, \"quantity\": 999 }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/sales"
+          }
+        },
+        {
+          "name": "Create sale - empty items (expect 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": 5,\n  \"items\": []\n}"
+            },
+            "url": "{{baseUrl}}/api/sales"
+          }
+        },
+        {
           "name": "List sales",
           "request": {
             "method": "GET",

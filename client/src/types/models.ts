@@ -28,18 +28,27 @@ export interface SaleItem {
   saleId: number;
   productId: number;
   productName?: string;
+  sku?: string;
   quantity: number;
   unitPrice: number;
   lineTotal: number;
 }
 
+// One sale = one header owning many line items.
 export interface Sale {
   id: number;
   customerId: number;
   customerName?: string;
   saleDate: string;
   total: number;
+  itemCount?: number;
   items: SaleItem[];
+}
+
+// What the client sends to create a sale: no prices, no totals - the server computes those.
+export interface NewSale {
+  customerId: number;
+  items: { productId: number; quantity: number }[];
 }
 
 export type Period = 'week' | 'month' | 'quarter';

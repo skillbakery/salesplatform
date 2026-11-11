@@ -3,8 +3,9 @@ import AppLayout from '../components/layout/AppLayout.jsx';
 import DashboardPage from '../components/dashboard/DashboardPage.tsx';
 import CustomersPage from '../pages/CustomersPage.tsx';
 import CustomerDetailPage from '../pages/CustomerDetailPage.tsx';
-import ProductsPage from '../pages/ProductsPage.jsx';
-import SalesPage from '../pages/SalesPage.jsx';
+import ProductsPage from '../pages/ProductsPage.tsx';
+import SalesPage from '../pages/SalesPage.tsx';
+import SaleDetailPage from '../pages/SaleDetailPage.tsx';
 import ReportsPage from '../pages/ReportsPage.jsx';
 import NotFoundPage from '../pages/NotFoundPage.jsx';
 
@@ -19,6 +20,7 @@ function AppRoutes() {
         <Route path="customers/:id" element={<CustomerDetailPage />} />
         <Route path="products" element={<ProductsPage />} />
         <Route path="sales" element={<SalesPage />} />
+        <Route path="sales/:id" element={<SaleDetailPage />} />
         <Route path="reports" element={<ReportsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
