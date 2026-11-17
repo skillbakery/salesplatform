@@ -1,10 +1,9 @@
-// One place that knows where the API lives and how to talk to it.
+import { AUTH_EXPIRED_EVENT, clearToken, getToken } from '../auth/tokenStorage.ts';
+
 export const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3000/api';
 
 export type FieldErrorMap = Record<string, string>;
 
-// An error that carries the HTTP status (0 = the server could not be reached)
-// and, for validation failures, one message per field.
 export class ApiError extends Error {
   status: number;
   fieldErrors?: FieldErrorMap;
@@ -17,21 +16,31 @@ export class ApiError extends Error {
   }
 }
 
-// The envelope every server reply uses (Lab 12).
 type Envelope<T> =
   | { success: true; data: T }
   | { success: false; error: { message: string; details?: FieldErrorMap } };
 
 export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const token = getToken();
   let response: Response;
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       ...options,
-      headers: { 'Content-Type': 'application/json', ...options.headers },
+      headers: {
+        'Content-Type': 'application/json',
+        // Every request carries the token, so no page has to remember to add it.
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...options.headers,
+      },
     });
   } catch {
-    // fetch only rejects when no HTTP reply arrived: server down, wrong URL, CORS refusal.
     throw new ApiError('Cannot reach the server. Check that the API is running.', 0);
+  }
+
+  if (response.status === 401 && token) {
+    // The token was rejected (expired or tampered with): forget it and sign out.
+    clearToken();
+    window.dispatchEvent(new Event(AUTH_EXPIRED_EVENT));
   }
 
   if (response.status === 204) {
@@ -46,5 +55,5 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
     throw new ApiError(message, response.status, details);
   }
 
-  return body.data; // unwrap the envelope - callers get the data itself
+  return body.data;
 }

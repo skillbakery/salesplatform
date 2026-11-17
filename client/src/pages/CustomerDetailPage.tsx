@@ -2,11 +2,13 @@ import { Link, useNavigate, useParams } from 'react-router';
 import RequestState from '../components/common/RequestState.tsx';
 import { Button } from '../components/ui/index.ts';
 import { useCustomer, useCustomers } from '../hooks/useCustomers.ts';
+import { useAuth } from '../context/AuthProvider.tsx';
 
 function CustomerDetailPage() {
   const { id } = useParams();
   const customerId = Number(id);
   const navigate = useNavigate();
+  const { isAdmin } = useAuth();
   const { data: customer, isPending, error, refetch } = useCustomer(customerId);
   const { removeCustomer } = useCustomers();
 
@@ -28,7 +30,7 @@ function CustomerDetailPage() {
               <dt>Company</dt><dd>{customer.company || 'Not recorded'}</dd>
               <dt>Status</dt><dd className={`status status--${customer.status}`}>{customer.status}</dd>
             </dl>
-            <Button variant="danger" onClick={handleRemove}>Remove customer</Button>
+            {isAdmin && <Button variant="danger" onClick={handleRemove}>Remove customer</Button>}
           </>
         )}
       </RequestState>

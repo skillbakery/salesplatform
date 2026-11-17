@@ -2,17 +2,17 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import CustomerForm, { EMPTY_CUSTOMER } from '../components/customers/CustomerForm.tsx';
 import RequestState from '../components/common/RequestState.tsx';
-import { Button, DataTable, Modal, type Column } from '../components/ui/index.ts';
+import { Alert, Button, DataTable, Modal, type Column } from '../components/ui/index.ts';
 import { useCustomers } from '../hooks/useCustomers.ts';
+import { useAuth } from '../context/AuthProvider.tsx';
 import { useAppDispatch, useAppSelector } from '../store/hooks.ts';
 import { selectFilters, selectSelectedRowId, selectTable } from '../store/selectors.ts';
 import { selectRow, setPage, setSearch, setSort } from '../store/uiSlice.ts';
 import type { Customer } from '../types/models.ts';
 
-// The customers page rebuilt from the shared UI kit.
-// Records come from the query cache; sort, page, search and selection come from the store.
 function CustomersPage() {
   const { customers, isLoading, error, refetch, removeCustomer } = useCustomers();
+  const { isAdmin } = useAuth();
   const { search } = useAppSelector(selectFilters);
   const { sortBy, sortDir, page, pageSize } = useAppSelector(selectTable);
   const selectedId = useAppSelector(selectSelectedRowId);
@@ -20,8 +20,14 @@ function CustomersPage() {
   const navigate = useNavigate();
   const [editing, setEditing] = useState<Customer | null>(null);
   const [creating, setCreating] = useState(false);
+  const [removeError, setRemoveError] = useState<string | null>(null);
 
-  // Derived values: computed from cache + store on every render, never stored.
+  async function handleRemove(id: number) {
+    setRemoveError(null);
+    try { await removeCustomer(id); }
+    catch (error) { setRemoveError(error instanceof Error ? error.message : "Unable to remove customer."); }
+  }
+
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
     const matches = customers.filter((c) =>
@@ -48,7 +54,8 @@ function CustomersPage() {
         <span className="row-actions">
           <Button onClick={() => navigate(`/customers/${c.id}`)}>View</Button>
           <Button onClick={() => setEditing(c)}>Edit</Button>
-          <Button variant="danger" onClick={() => removeCustomer(c.id)}>Remove</Button>
+          {/* Hidden for sales users. The API would refuse them anyway (403). */}
+          {isAdmin && <Button variant="danger" onClick={() => handleRemove(c.id)}>Remove</Button>}
         </span>
       ),
     },
@@ -65,6 +72,7 @@ function CustomersPage() {
         <h1>Customers</h1>
         <Button variant="primary" onClick={() => setCreating(true)}>New customer</Button>
       </div>
+      {removeError && <Alert type="error">{removeError}</Alert>}
       <label className="field field--inline">
         Search
         <input type="search" value={search} onChange={(e) => dispatch(setSearch(e.target.value))} />

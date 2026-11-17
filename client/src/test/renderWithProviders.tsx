@@ -1,11 +1,11 @@
-// Supplied with Lab 9. Renders a component inside the same providers the app uses,
-// with a fresh query cache and a fresh store per test so tests never share state.
+// Supplied with Lab 9, updated in Lab 17 for the AuthProvider. Renders a component
+// inside the same providers the app uses, with a fresh cache and store per test.
 import type { ReactElement } from 'react';
 import { render } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router';
-import { AppProvider } from '../context/AppProvider.tsx';
+import { AuthProvider } from '../context/AuthProvider.tsx';
 import { makeStore } from '../store/index.ts';
 
 export function renderWithProviders(ui: ReactElement, { route = '/' }: { route?: string } = {}) {
@@ -15,7 +15,7 @@ export function renderWithProviders(ui: ReactElement, { route = '/' }: { route?:
     <QueryClientProvider client={queryClient}>
       <Provider store={store}>
         <MemoryRouter initialEntries={[route]}>
-          <AppProvider>{ui}</AppProvider>
+          <AuthProvider>{ui}</AuthProvider>
         </MemoryRouter>
       </Provider>
     </QueryClientProvider>,

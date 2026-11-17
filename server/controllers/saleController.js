@@ -14,6 +14,7 @@ export async function getSale(req, res) {
 }
 
 export async function createSale(req, res) {
-  const saleId = await saleService.createSale(req.body);
+  // The seller is whoever the token says - never a field in the request body.
+  const saleId = await saleService.createSale(req.body, req.user.id);
   sendSuccess(res, await saleService.getSale(saleId), 201);
 }

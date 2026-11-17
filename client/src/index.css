@@ -3,6 +3,7 @@
 @import './styles/request-state.css';
 @import './styles/ui-kit.css';
 @import './styles/sales.css';
+@import './styles/auth.css';
 
 :root {
   --maroon: #62151a;

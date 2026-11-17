@@ -23,6 +23,29 @@ cd server && cp .env.example .env && npm install && npm run dev     # terminal 1
 cd client && cp .env.example .env && npm install && npm run dev     # terminal 2, from the repository root
 ```
 
+Development accounts (seed data only):
+
+| Role | Email | Password |
+|------|-------|----------|
+| admin | admin@salesplatform.example | Admin123! |
+| sales | sales@salesplatform.example | Sales123! |
+
+## Authentication and roles
+
+```
+POST /api/auth/login -> verify salted scrypt hash -> signed token { sub, role, name }
+client stores token -> apiClient sends "Authorization: Bearer <token>" on every call
+server: requireAuth (who are you? 401)  ->  requireRole('admin') (may you? 403)
+client: ProtectedRoute (signed in?) -> role-aware NavBar and hidden admin controls
+```
+
+| Action | admin | sales |
+|--------|-------|-------|
+| Read customers, products, sales | yes | yes |
+| Create/edit customers, record sales | yes | yes |
+| Delete customers | yes | no (403) |
+| Create/edit/delete products, Products page | yes | no (403) |
+
 ## Sales: one header, many lines
 
 ```
@@ -72,19 +95,21 @@ Success: `{ "success": true, "data": ... }` - Failure: `{ "success": false, "err
 
 ## API
 
-| Method | Path | Success | Failure |
-|--------|------|---------|---------|
-| GET | /health | 200 | - |
-| GET/POST | /api/customers | 200 / 201 | 400, 409 |
-| GET/PUT/DELETE | /api/customers/:id | 200 / 200 / 204 | 400, 404, 409 |
-| GET/POST | /api/products | 200 / 201 | 400, 409 |
-| GET/PUT/DELETE | /api/products/:id | 200 / 200 / 204 | 400, 404 |
-| GET | /api/sales | 200 (history, customer name joined) | - |
-| GET | /api/sales/:id | 200 (header + items) | 400, 404 |
-| POST | /api/sales | 201 (created sale with items) | 400 (rolled back) |
+| Method | Path | Auth | Success | Failure |
+|--------|------|------|---------|---------|
+| POST | /api/auth/register | public | 201 { user, token } | 400, 409 |
+| POST | /api/auth/login | public | 200 { user, token } | 400, 401 |
+| GET | /api/auth/me | token | 200 user | 401 |
+| GET/POST | /api/customers | token | 200 / 201 | 400, 401, 409 |
+| GET/PUT | /api/customers/:id | token | 200 | 400, 401, 404 |
+| DELETE | /api/customers/:id | admin | 204 | 401, 403, 404 |
+| GET | /api/products(/:id) | token | 200 | 401, 404 |
+| POST/PUT/DELETE | /api/products(/:id) | admin | 201 / 200 / 204 | 400, 401, 403 |
+| GET | /api/sales(/:id) | token | 200 | 401, 404 |
+| POST | /api/sales | token | 201 | 400, 401 |
 
 Saved requests: `server/docs/sales-platform.postman_collection.json`.
 
 ## Status
 
-Lab 16 complete: transactional sales from form to database and back.
+Lab 17 complete: hashed passwords, signed tokens, protected API and views, two roles.

@@ -1,12 +1,24 @@
-import { useAppContext } from '../../context/AppProvider.tsx';
+import { useNavigate } from 'react-router';
+import { useAuth } from '../../context/AuthProvider.tsx';
 
-// Header reads the signed-in user from shared state - no props needed.
 function Header() {
-  const { currentUser } = useAppContext();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  function handleSignOut() {
+    logout();
+    navigate('/login', { replace: true });
+  }
+
   return (
     <header className="header">
       <span className="header__brand">Sales Management Platform</span>
-      <span className="header__user">Signed in as: {currentUser.name}</span>
+      {user && (
+        <span className="header__user">
+          {user.name} <span className="role-badge">{user.role}</span>
+          <button type="button" className="header__signout" onClick={handleSignOut}>Sign out</button>
+        </span>
+      )}
     </header>
   );
 }
