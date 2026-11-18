@@ -8,11 +8,9 @@ import CustomerDetailPage from '../pages/CustomerDetailPage.tsx';
 import ProductsPage from '../pages/ProductsPage.tsx';
 import SalesPage from '../pages/SalesPage.tsx';
 import SaleDetailPage from '../pages/SaleDetailPage.tsx';
-import ReportsPage from '../pages/ReportsPage.jsx';
+import ReportsPage from '../pages/ReportsPage.tsx';
 import NotFoundPage from '../pages/NotFoundPage.jsx';
 
-// /login is public. Everything else sits inside ProtectedRoute, then the layout.
-// The products page is wrapped a second time, for administrators only.
 function AppRoutes() {
   return (
     <Routes>

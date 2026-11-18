@@ -60,9 +60,5 @@ export interface User {
 
 export type Period = 'week' | 'month' | 'quarter';
 
-export interface SummaryData {
-  totalSales: number;
-  orderCount: number;
-  customerCount: number;
-  productCount: number;
-}
+// Days covered by each dashboard period.
+export const PERIOD_DAYS: Record<Period, number> = { week: 7, month: 30, quarter: 90 };

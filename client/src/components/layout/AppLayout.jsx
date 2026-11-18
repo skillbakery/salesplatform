@@ -5,16 +5,18 @@ import Sidebar from './Sidebar.jsx';
 import Footer from './Footer.jsx';
 import Notifications from './Notifications.tsx';
 
-// Layout route: the frame persists while <Outlet /> swaps the current page.
+// Landmarks: header (banner), nav, aside (complementary), main, footer (contentinfo).
+// The skip link lets keyboard users jump past the navigation straight to the content.
 function AppLayout() {
   return (
     <div className="layout">
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <Header />
       <NavBar />
       <Notifications />
       <div className="layout__body">
         <Sidebar />
-        <main className="layout__main">
+        <main id="main-content" className="layout__main" tabIndex={-1}>
           <Outlet />
         </main>
       </div>

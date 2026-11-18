@@ -4,6 +4,7 @@
 @import './styles/ui-kit.css';
 @import './styles/sales.css';
 @import './styles/auth.css';
+@import './styles/reports.css';
 
 :root {
   --maroon: #62151a;

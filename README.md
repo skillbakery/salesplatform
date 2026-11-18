@@ -18,17 +18,29 @@ course.
 createdb -U postgres salesdb
 psql -U postgres -d salesdb -f server/db/schema.sql
 psql -U postgres -d salesdb -f server/db/seed.sql
+psql -U postgres -d salesdb -f server/db/seed-analytics.sql   # report history
 
 cd server && cp .env.example .env && npm install && npm run dev     # terminal 1
 cd client && cp .env.example .env && npm install && npm run dev     # terminal 2, from the repository root
 ```
 
-Development accounts (seed data only):
+Development accounts: admin@salesplatform.example / Admin123! and sales@salesplatform.example / Sales123!
 
-| Role | Email | Password |
-|------|-------|----------|
-| admin | admin@salesplatform.example | Admin123! |
-| sales | sales@salesplatform.example | Sales123! |
+## Reports
+
+| Endpoint | Query | Metric |
+|----------|-------|--------|
+| GET /api/reports/summary?days=90 | SUM, COUNT, COUNT DISTINCT, AVG | revenue, orders, active customers, average order value |
+| GET /api/reports/sales-by-period?days=90&bucket=week | date_trunc + GROUP BY | revenue per day/week/month |
+| GET /api/reports/top-products?days=90&limit=5 | GROUP BY + RANK() | best sellers by revenue |
+| GET /api/reports/sales-by-customer?days=90&limit=10 | GROUP BY + RANK() | customers ranked by revenue |
+| GET /api/reports/product-performance?days=90 | LEFT JOIN + window SUM | every product with its revenue share |
+
+The Reports page shows KPI stat tiles, a revenue trend line, a top-products bar chart and a
+ranked customer table. It reflows to one column on a phone, uses landmarks and labelled
+controls, gives every chart a text alternative, and meets WCAG AA contrast.
+
+Saved requests: `server/docs/sales-platform.postman_collection.json`.
 
 ## Authentication and roles
 
@@ -112,4 +124,4 @@ Saved requests: `server/docs/sales-platform.postman_collection.json`.
 
 ## Status
 
-Lab 17 complete: hashed passwords, signed tokens, protected API and views, two roles.
+Lab 18 complete: report endpoints and a responsive, accessible analytics page.

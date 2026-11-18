@@ -1,0 +1,142 @@
+/* ---- Reports page ---------------------------------------------------- */
+.report-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.report-filters select {
+  padding: 0.4rem 0.6rem;
+  font-size: 1rem;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.kpi-tile {
+  padding: 1rem 1.25rem;
+  border-radius: 12px;
+  background: var(--maroon);
+  color: #ffffff;
+}
+
+.kpi-tile__label {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: normal;
+}
+
+.kpi-tile__value {
+  margin: 0.4rem 0 0;
+  font-size: 1.8rem;
+  font-weight: bold;
+}
+
+.kpi-tile__hint {
+  margin: 0.2rem 0 0;
+  font-size: 0.85rem;
+  color: var(--cream);
+}
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.chart-card {
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid #e5d6bc;
+  border-radius: 12px;
+}
+
+.chart-card__title {
+  font-weight: bold;
+  color: var(--maroon);
+  margin-bottom: 0.5rem;
+}
+
+.chart-card__data summary {
+  cursor: pointer;
+  color: var(--maroon);
+}
+
+/* ---- Accessibility helpers ------------------------------------------- */
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: #ffffff;
+  color: var(--maroon);
+  z-index: 30;
+}
+
+.skip-link:focus {
+  left: 0.5rem;
+}
+
+:focus-visible {
+  outline: 3px solid #1a4fa0;
+  outline-offset: 2px;
+}
+
+/* ---- Responsive layout ----------------------------------------------- */
+/* Tablet: two tiles per row, charts stacked, sidebar narrower. */
+@media (max-width: 1024px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .chart-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .layout__body {
+    grid-template-columns: 160px 1fr;
+  }
+
+  .summary-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Phone: one column everywhere; the sidebar moves below the content. */
+@media (max-width: 640px) {
+  .kpi-grid,
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .layout__body {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    order: 2;
+    border-right: none;
+    border-top: 1px solid #e5d6bc;
+  }
+
+  .navbar ul {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .data-table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+}
