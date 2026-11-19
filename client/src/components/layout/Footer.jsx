@@ -2,7 +2,7 @@
 function Footer() {
   return (
     <footer className="footer">
-      <small>Sales Management Platform - course capstone project</small>
+      <small>Sales Management Platform v1.0.0</small>
     </footer>
   );
 }
