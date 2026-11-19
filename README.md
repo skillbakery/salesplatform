@@ -18,13 +18,30 @@ course.
 createdb -U postgres salesdb
 psql -U postgres -d salesdb -f server/db/schema.sql
 psql -U postgres -d salesdb -f server/db/seed.sql
-psql -U postgres -d salesdb -f server/db/seed-analytics.sql   # report history
+psql -U postgres -d salesdb -f server/db/seed-analytics.sql
 
 cd server && cp .env.example .env && npm install && npm run dev     # terminal 1
 cd client && cp .env.example .env && npm install && npm run dev     # terminal 2, from the repository root
 ```
 
 Development accounts: admin@salesplatform.example / Admin123! and sales@salesplatform.example / Sales123!
+
+## Tests
+
+```bash
+createdb -U postgres salesdb_test         # once; the tests wipe and reseed it
+cd server && npm test                     # API integration tests (Vitest + Supertest)
+cd client && npm test                     # component tests (Vitest + Testing Library)
+```
+
+## Production
+
+- Front end: `cd client && npm run build` (type-check, then bundle to `client/dist`)
+- Configuration: `server/.env.production.example`, `client/.env.production.example`
+- Hosting: `render.yaml` (API), `client/vercel.json` (front end), managed PostgreSQL
+- Steps and live URLs: `docs/DEPLOYMENT.md`; hardening: `server/docs/SECURITY-CHECKLIST.md`
+
+Saved requests: `server/docs/sales-platform.postman_collection.json`.
 
 ## Reports
 
@@ -124,4 +141,4 @@ Saved requests: `server/docs/sales-platform.postman_collection.json`.
 
 ## Status
 
-Lab 18 complete: report endpoints and a responsive, accessible analytics page.
+Lab 19 complete: tested, hardened, and deployed as one working hosted system.

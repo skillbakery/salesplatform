@@ -11,6 +11,7 @@ coverage/
 .env
 .env.local
 .env.*.local
+.env.test
 
 # Editor and operating-system noise
 .vscode/*
